@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The MQZ Fortuna | El Arte de Ganar</title>
+    <style>
+        :root {
+            --bg-principal: #0c0f12;
+            --bg-tarjeta: #12161a;
+            --bg-capsula: #1a1f26;
+            --dorado: #d4af37;
+            --dorado-brillo: #fff7d6;
+            --texto-claro: #f5f5f0;
+            --texto-gris: #9aa0a6;
+            --borde-dorado: rgba(212, 175, 55, 0.35);
+            --borde-suave: #1f262e;
+            --estado-disponible: #080a0c;
+            --estado-seleccionado: #d4af37;
+            --estado-vendido: #2a1414;
+        }
+
+        * { 
+            box-sizing: border-box; 
+            margin: 0; 
+            padding: 0; 
+            font-family: 'Segoe UI', system-ui, sans-serif; 
+        }
+        
+        body { 
+            background-color: var(--bg-principal); 
+            color: var(--texto-claro); 
+            padding-bottom: 90px; 
+            overflow-x: hidden; 
+        }
+
+        /* CABECERA PREMIUM */
+        header {
+            background: rgba(18, 22, 26, 0.95);
+            backdrop-filter: blur(12px);
+            padding: 15px 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-bottom: 1px solid var(--borde-suave);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .logo-header { height: 38px; object-fit: contain; }
+
+        /* CONTENEDOR PRINCIPAL MÓVIL */
+        .app-container { max-width: 480px; margin: 0 auto; padding: 16px; }
+
+        /* ESTILOS DE TEXTO GOOGLE SITES */
+        .titulo-sites {
+            font-size: 28px;
+            font-weight: 800;
+            color: #ffffff;
+            text-align: center;
+            letter-spacing: 1px;
+            line-height: 1.3;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            margin-top: 15px;
+        }
+        .subtitulo-sites {
+            font-size: 15px;
+            color: var(--dorado);
+            text-align: center;
+            font-style: italic;
+            margin-bottom: 25px;
+            font-weight: 400;
+        }
+        .parrafo-sites {
+            font-size: 14px;
+            color: var(--texto-claro);
+            line-height: 1.6;
+            text-align: justify;
+            background: rgba(18, 22, 26, 0.6);
+            border: 1px solid var(--borde-suave);
+            padding: 20px;
+            border-radius: 16px;
+            margin-bottom: 25px;
+        }
+
+        /* TARJETAS Y CONTENEDORES */
+        .tarjeta-premium {
+            background: var(--bg-tarjeta);
+            border: 1px solid var(--borde-suave);
+            border-radius: 24px;
+            padding: 24px;
+            box-shadow: 0 12px 30px rgba(0,0,0,0.5);
+            margin-bottom: 20px;
+        }
+
+        .tarjeta-registro {
+            border: 1px solid var(--borde-dorado);
+            text-align: center;
+            margin-top: 10px;
+        }
+
+        /* LOGO ANIMADO */
+        .contenedor-logo-redondo {
+            width: 100px;
+            height: 100px;
+            margin: 0 auto 15px auto;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 2px solid var(--borde-dorado);
+            background: #050505;
+            box-shadow: 0 8px 20px rgba(212, 175, 55, 0.15);
+            animation: flotar 4s ease-in-out infinite;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .logo-animado { width: 100%; height: 100%; object-fit: cover; }
+
+        @keyframes flotar {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-5px); }
+            100% { transform: translateY(0px); }
+        }
+
+        /* BOTONES */
+        .btn-premium { 
+            width: 100%; 
+            background: var(--dorado); 
+            color: #000; 
+            border: none; 
+            padding: 16px; 
+            border-radius: 14px; 
+            font-weight: bold; 
+            font-size: 14px;
+            cursor: pointer; 
+            text-transform: uppercase; 
+            letter-spacing: 0.5px;
+            box-shadow: 0 6px 20px rgba(212,175,55,0.25);
+            transition: all 0.2s ease;
+        }
+        .btn-premium:active { transform: scale(0.98); }
+        .btn-premium:disabled { background: #333; color: #777; cursor: not-allowed; box-shadow: none; }
+
+        /* SECCIÓN SELLO DE CONFIANZA LEGAL */
+        .bloque-legal {
+            background: var(--bg-tarjeta);
+            border-left: 4px solid var(--dorado);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            border-top: 1px solid var(--borde-suave);
+            border-right: 1px solid var(--borde-suave);
+            border-bottom: 1px solid var(--borde-suave);
+        }
+        .img-loteria { width: 50px; height: auto; border-radius: 6px; }
+        .legal-texto h4 { font-size: 13px; color: var(--dorado-brillo); margin-bottom: 2px; }
+        .legal-texto p { font-size: 11px; color: var(--texto-gris); }
+
+        /* TARJETA DE SORTEO INTERACTIVA */
+        .titulo-seccion { font-size: 13px; font-weight: bold; margin: 25px 0 12px 0; letter-spacing: 1px; color: var(--texto-gris); text-transform: uppercase; }
+        
+        .tarjeta-sorteo-premium {
+            position: relative;
+            background: var(--bg-tarjeta);
+            border: 1px solid var(--borde-dorado);
+            border-radius: 24px;
+            padding: 22px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.6);
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+        .tag-activo {
+            background: linear-gradient(90deg, #d4af37, #f3e5ab);
+            color: #000;
+            font-size: 10px;
+            font-weight: 900;
+            padding: 4px 10px;
+            border-radius: 50px;
+            display: inline-block;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+        }
+        .tag-fecha {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px dashed var(--dorado);
+            color: var(--dorado-brillo);
+            font-size: 11px;
+            padding: 4px 8px;
+            border-radius: 8px;
+            display: inline-block;
+            margin-bottom: 12px;
+        }
+        .fila-premio { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; gap: 10px; }
+        .premio-grande { font-size: 34px; font-weight: 900; color: #ffffff; }
+        .premio-sub { color: var(--dorado); font-size: 13px; font-weight: bold; }
+        .img-mini-bolivares { width: 80px; height: 80px; object-fit: cover; border-radius: 12px; border: 1px solid var(--borde-dorado); }
+
+        /* PIE DE PÁGINA CORPORATIVO (¿Por qué confiar en nosotros?) */
+        footer {
+            background: #090b0d;
+            border-top: 1px solid var(--borde-suave);
+            padding: 30px 16px 40px 16px;
+            margin-top: 40px;
+            border-radius: 24px 24px 0 0;
+        }
+        .footer-titulo {
+            font-size: 16px;
+            color: var(--dorado);
+            font-weight: bold;
+            margin-bottom: 20px;
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .footer-item {
+            margin-bottom: 18px;
+        }
+        .footer-item h5 {
+            font-size: 13px;
+            color: var(--dorado-brillo);
+            margin-bottom: 4px;
+            font-weight: 600;
+        }
+        .footer-item p {
+            font-size: 12px;
+            color: var(--texto-gris);
+            line-height: 1.5;
+            text-align: justify;
+        }
+        .footer-sello {
+            display: block;
+            width: 130px;
+            margin: 25px auto 10px auto;
+            opacity: 0.85;
+        }
+
+        /* CARTELERA DE JUEGO */
+        .imagen-sorteo { width: 100%; height: 160px; object-fit: cover; border-radius: 16px; margin-bottom: 15px; }
+        .cuadrilla-numeros { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 20px; }
+        .boton-numero { background: var(--estado-disponible); border: 1px solid var(--borde-suave); color: var(--texto-claro); padding: 12px 0; border-radius: 8px; cursor: pointer; font-weight: bold; transition: all 0.2s; }
+        .boton-numero.seleccionado { background: var(--estado-seleccionado); color: #000; font-weight: 900; }
+        
+        /* ESTILO DE NÚMEROS VENDIDOS PARA CLIENTES */
+        .boton-numero.vendido { 
+            background: var(--estado-vendido); 
+            color: #773333; 
+            border: 1px solid #4a1c1c; 
+            cursor: not-allowed; 
+            text-decoration: line-through; 
+            opacity: 0.5; 
+        }
+
+        /* ESTILO SÚPER VISUAL EN MODO JEFA ACTIVO */
+        body.modo-jefa-activo .boton-numero.vendido {
+            background: #4a1c1c !important;
+            color: #fff !important;
+            border: 2px solid #ff4444 !important;
+            cursor: pointer !important;
+            opacity: 1 !important;
+            text-decoration: none !important;
+        }
+        body.modo-jefa-activo .boton-numero.vendido::after {
+            content: " ❌";
+            font-size: 10px;
+        }
+
+        .capsulas-contenedor { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 15px 0; }
+        .capsula { background: var(--dorado); color: #000; padding: 4px 10px; border-radius: 20px; font-weight: bold; font-size: 13px; }
+        .input-premium { width: 100%; background: #080a0c; border: 1px solid #1f262e; padding: 12px; color: #fff; border-radius: 10px; margin: 8px 0; font-size: 14px; }
+        .btn-copiar { background: #1a1f26; color: var(--dorado); border: 1px dashed var(--dorado); padding: 6px 12px; font-size: 11px; border-radius: 8px; cursor: pointer; margin-top: 5px; font-weight: bold; }
+
+        /* SECCIÓN DE RESULTADOS DE LOTERÍA SEPARADA */
+        .numero-ganador-box { font-size: 56px; font-weight: 900; color: var(--dorado); text-align: center; background: #080a0c; border: 2px dashed var(--borde-dorado); border-radius: 20px; padding: 15px; margin: 15px 0; letter-spacing: 3px; }
+        .badge-jefa { background: #ffcc00; color: #000; font-weight: bold; padding: 12px; text-align: center; border-radius: 12px; margin-bottom: 15px; font-size: 13px; display: none; text-transform: uppercase; letter-spacing: 0.5px; }
+        
+        .reloj-badge {
+            background: rgba(212, 175, 55, 0.1);
+            color: var(--dorado);
+            font-size: 12px;
+            font-weight: bold;
+            padding: 5px 12px;
+            border-radius: 50px;
+            border: 1px solid var(--borde-dorado);
+            display: inline-block;
+            margin-top: 5px;
+        }
+
+        /* NAVEGACIÓN */
+        .menu-inferior { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(18, 22, 26, 0.96); backdrop-filter: blur(12px); display: flex; justify-content: space-around; border-top: 1px solid var(--borde-suave); max-width: 480px; margin: 0 auto; z-index: 100; }
+        .menu-btn { background: none; border: none; color: var(--texto-gris); padding: 14px 0; font-size: 11px; flex: 1; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+        .menu-btn.activo { color: var(--dorado); font-weight: bold; }
+        .oculto { display: none !important; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <img src="logo-marca.png" alt="The MQZ Fortuna" class="logo-header">
+    </header>
+
+    <div class="app-container">
+        
+        <div id="seccionPresentacion">
+            <h1 class="titulo-sites">¡Bienvenidos a<br>la Fortuna!</h1>
+            <p class="subtitulo-sites">Tu Oportunidad de Ganar con Total Transparencia...</p>
+            
+            <p class="parrafo-sites">
+                En <strong>The MQZ Fortuna</strong> transformamos la emoción en resultados reales. Nos dedicamos a organizar sorteos digitales con mecánicas automatizadas y transparentes, garantizando que cada boleto adquirido tenga las mismas oportunidades de ganar. Nuestro compromiso es brindarte una experiencia premium, confiable y segura desde el momento en que seleccionas tus números favoritos hasta que entregamos el premio. ¡Elige tu tablero, reporta tu pago y deja que la fortuna esté de tu lado!
+            </p>
+
+            <button class="btn-premium" onclick="evaluarDestino()" style="margin-top: 10px; font-size: 15px;">
+                Ingresar a la Plataforma 👑
+            </button>
+        </div>
+
+        <div id="seccionRegistro" class="oculto">
+            <div class="tarjeta-premium tarjeta-registro">
+                <div class="contenedor-logo-redondo">
+                    <img src="logo-mqz.png" alt="MQZ" class="logo-animado">
+                </div>
+                <h3 style="color: var(--dorado-brillo); margin-bottom: 5px;">Crea tu Perfil Premium</h3>
+                <p style="color: var(--texto-gris); font-size: 13px; margin-bottom: 20px;">Regístrate una sola vez. El sistema recordará tu nombre y automatizará tus próximos reportes.</p>
+                
+                <input type="text" id="regNombre" class="input-premium" placeholder="Nombre y Apellido">
+                <input type="email" id="regEmail" class="input-premium" placeholder="Correo Electrónico (Gmail)">
+                <input type="tel" id="regCelular" class="input-premium" placeholder="Número de Celular (Ej: 04241234567)" inputmode="numeric" oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+                
+                <button class="btn-premium" onclick="guardarRegistro()" style="margin-top: 15px;">Comenzar a Jugar ⚡</button>
+            </div>
+        </div>
+
+        <div id="seccionBienvenida" class="oculto">
+            <div class="tarjeta-premium" style="text-align: center; background: linear-gradient(135deg, #12161a 0%, #080a0c 100%);">
+                <div class="contenedor-logo-redondo">
+                    <img src="logo-mqz.png" alt="MQZ" class="logo-animado">
+                </div>
+                <h2 id="saludoUsuario" style="color: #fff; font-size: 22px; margin-bottom: 6px; font-weight: 800;">¡Hola!</h2>
+                <p style="color: var(--texto-gris); font-size: 13px;">¡Tu arte de ganar comienza hoy! Selecciona uno de nuestros sorteos premium vigentes.</p>
+            </div>
+
+            <section class="bloque-legal">
+                <img src="loteria-zulia.png" alt="Lotería del Zulia" class="img-loteria">
+                <div class="legal-texto">
+                    <h4>Sorteos Conectados al Zulia</h4>
+                    <p>Los resultados se validan de forma pública con los terminales oficiales de la Lotería del Zulia.</p>
+                </div>
+            </section>
+
+            <h3 class="titulo-seccion">🎰 Sorteos Disponibles</h3>
+            
+            <section class="tarjeta-sorteo-premium" onclick="irALaCartelera(500, '25.000 Bs.')">
+                <span class="tag-activo">🔥 ¡Activo Ahora!</span><br>
+                <span class="tag-fecha">📅 Juega al venderse todos los números</span>
+                <div class="fila-premio">
+                    <div class="info-texto-premio">
+                        <div class="premio-grande">25.000 Bs.</div>
+                        <div class="premio-sub">Boleto: 500 Bs.</div>
+                    </div>
+                    <img src="fondo-bolivares.png" alt="Bolívares" class="img-mini-bolivares">
+                </div>
+                <button class="btn-premium">⚡ Seleccionar Tablero</button>
+            </section>
+
+            <section class="tarjeta-sorteo-premium" onclick="irALaCartelera(1000, '50.000 Bs.')">
+                <span class="tag-activo" style="background: linear-gradient(90deg, #ffcc00, #ffffff);">⭐ Gran Sorteo</span><br>
+                <span class="tag-fecha">📅 Juega al venderse todos los números</span>
+                <div class="fila-premio">
+                    <div class="info-texto-premio">
+                        <div class="premio-grande">50.000 Bs.</div>
+                        <div class="premio-sub">Boleto: 1.000 Bs.</div>
+                    </div>
+                    <img src="fondo-bolivares.png" alt="Bolívares" class="img-mini-bolivares">
+                </div>
+                <button class="btn-premium">⚡ Seleccionar Tablero</button>
+            </section>
+        </div>
+
+        <div id="seccionJuego" class="oculto">
+            <!-- Alerta visual de administración -->
+            <div id="alertaModoJefa" class="badge-jefa">👑 Modo Jefa Activo: Toca números para Tachar / Bloquear en vivo</div>
+
+            <div class="tarjeta-premium" style="padding: 15px;">
+                <img src="fondo-bolivares.png" alt="Premios" class="imagen-sorteo">
+                <p id="instruccionCartelera" style="font-size: 13px; text-align: center; color: var(--texto-gris);">Elige tus números de la suerte abajo. Puedes marcar hasta un límite de 10 boletos por transacción.</p>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                <h3 style="font-size: 15px; text-transform: uppercase; letter-spacing: 0.5px;">🎟️ Elige tus números</h3>
+                <span id="badgeSorteoActual" style="font-size: 11px; color: var(--dorado); font-weight: bold; border: 1px solid var(--dorado); padding: 3px 8px; border-radius: 8px;"></span>
+            </div>
+            
+            <div class="cuadrilla-numeros" id="contenedorNumeros"></div>
+
+            <div class="tarjeta-premium" style="padding: 20px; text-align: center;" id="bloqueTransaccion">
+                <div id="vistaSeleccion">
+                    <div class="capsulas-contenedor" id="listaSeleccionados"></div>
+                    <p style="margin-bottom: 15px;">Total a pagar: <span id="totalPagar" style="color:var(--dorado); font-weight:bold; font-size: 18px;">0 Bs.</span></p>
+                    <div id="mensajeAlerta" style="color: #ff4444; font-size: 12px; margin-bottom: 10px;" class="oculto">⚠️ Límite máximo de 10 números alcanzado.</div>
+                    <button class="btn-premium" id="btnSiguiente" onclick="irAPago()" disabled>Continuar al Pago</button>
+                </div>
+
+                <div id="vistaPago" class="oculto">
+                    <h5 style="color: var(--dorado-brillo); margin-bottom: 6px;">💳 Datos de Pago Móvil</h5>
+                    <p style="font-size: 15px; font-weight: bold; color: #fff;">Mercantil | 32.188.128 | 04247446926</p>
+                    <button class="btn-copiar" onclick="copyToClipboard()">📋 <span id="txtCopiar">Copiar Datos</span></button>
+                    
+                    <select id="banco" class="input-premium" style="margin-top: 15px;">
+                        <option value="">Selecciona tu Banco</option>
+                        <option>Mercantil</option>
+                        <option>Banesco</option>
+                        <option>Venezuela</option>
+                        <option>Provincial</option>
+                        <option>BNC</option>
+                    </select>
+                    <input type="text" id="ref" class="input-premium" placeholder="Referencia (Últimos 6 dígitos)" inputmode="numeric" maxlength="6" oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+                    
+                    <button class="btn-premium" id="btnWhatsApp" onclick="enviarWhatsApp()">🚀 Reportar por WhatsApp</button>
+                    <button class="btn-premium" style="background: transparent; color: var(--texto-gris); border: 1px solid #2c3540; margin-top: 8px;" onclick="regresarASeleccion()">Atrás</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECCIÓN INDEPENDIENTE APARTE: RESULTADOS DE LOTERÍA (SÓLO TRIPLE 10:00 PM) -->
+        <div id="seccionResultadosLoteria" class="oculto" style="margin-top: 15px;">
+            <h3 class="titulo-seccion">📊 Resultados de Lotería</h3>
+            <div class="tarjeta-premium" style="text-align: center; border: 1px dashed var(--borde-dorado);">
+                <span class="tag-activo" style="background: #1a1f26; color: var(--dorado); margin-bottom: 5px;">Lotería del Zulia</span><br>
+                <span class="reloj-badge">🕒 Sorteo Oficial - 10:00 PM</span>
+                <div class="numero-ganador-box" id="numGanadorOficial">---</div>
+                <button class="btn-premium" id="btnCambiarResultado" onclick="cambiarResultadoJefa()" style="padding: 8px; font-size: 11px; width: auto; margin: 0 auto; display: none;">✏️ Editar Triple Ganador</button>
+            </div>
+        </div>
+
+    </div>
+
+    <footer id="pieDePagina">
+        <div class="footer-titulo">¿Por qué confiar en nosotros?</div>
+        
+        <div class="footer-item">
+            <h5>• Transparencia Automatizada:</h5>
+            <p>Al seleccionar tus números, el sistema genera un reporte directo a nuestro canal de verificación, evitando duplicidades o manipulaciones en los tableros.</p>
+        </div>
+
+        <div class="footer-item">
+            <h5>• Resultados Verificables:</h5>
+            <p>Todos nuestros sorteos se realizan bajo dinámicas claras y públicas. Los ganadores se anuncian de forma abierta con capturas y comprobantes de entrega.</p>
+        </div>
+
+        <div class="footer-item">
+            <h5>• Privacidad Protegida:</h5>
+            <p>Tus datos personales (Nombre, teléfono y referencias de pago) son tratados con estricta confidencialidad. Únicamente se utilizan para validar la propiedad de los boletos ganadores y comunicarnos contigo. Nunca compartiremos tu información con terceros.</p>
+        </div>
+
+        <!-- BOTÓN INVISIBLE PARA INICIAR SESIÓN COMO JEFA -->
+        <div style="text-align: center; margin-top: 20px;">
+            <button onclick="loginAdministrador()" style="background: none; border: none; color: #0f1317; font-size: 11px; cursor: pointer; display: block; margin: 0 auto 10px auto;">🔐 Panel de Control Financiero</button>
+            <button id="btnSalirJefa" onclick="salirModoJefa()" class="btn-premium" style="background: #ff4444; color: #fff; font-size: 12px; padding: 8px 16px; width: auto; display: none; margin: 0 auto;">Cerrar Modo Jefa 👑</button>
+        </div>
+
+        <img src="logo-mqz.png" alt="Sello Oficial MQZ" class="footer-sello">
+    </footer>
+
+    <nav class="menu-inferior oculto" id="menuNavegacion">
+        <button class="menu-btn" id="btnMenuInicio" onclick="irAInicio()"><span>🏠</span><span>Inicio</span></button>
+        <button class="menu-btn" id="btnMenuSorteos" onclick="irALaCartelera(precioBoletoActual, nombreSorteoActual)"><span>🎰</span><span>Sorteos</span></button>
+    </nav>
+
+    <script>
+        let seleccionados = [];
+        let precioBoletoActual = 500; 
+        let nombreSorteoActual = "25.000 Bs.";
+        let usuarioLogueado = null;
+        
+        // --- CONTROL DE CONFIGURACIÓN DE JEFA ---
+        const CONTRASEÑA_JEFA = "PiCaZu#23";
+        let modoJefa = false;
+
+        // Recuperar base de datos simulada en memoria del dispositivo
+        let numerosVendidos = JSON.parse(localStorage.getItem('mqz_vendidos')) || [];
+        let resultadoZulia = localStorage.getItem('mqz_resultado_zulia') || "742";
+        
+        const contenedor = document.getElementById('contenedorNumeros');
+        
+        function generarTablero() {
+            contenedor.innerHTML = ""; // Limpiar el contenedor para evitar duplicados
+            for (let i = 0; i < 100; i++) {
+                const num = i.toString().padStart(2, '0');
+                const btn = document.createElement('button');
+                btn.className = 'boton-numero';
+                btn.innerText = num;
+                
+                // Si el número está en la lista de vendidos, se le aplica la clase
+                if (numerosVendidos.includes(num)) {
+                    btn.classList.add('vendido');
+                }
+
+                btn.onclick = () => {
+                    if (modoJefa) {
+                        toggleNumeroVendidoJefa(num, btn);
+                    } else {
+                        if (!numerosVendidos.includes(num)) {
+                            toggleNumero(num, btn);
+                        }
+                    }
+                };
+                contenedor.appendChild(btn);
+            }
+        }
+
+        // CONTROL INTELIGENTE DE FLUJO CORREGIDO: Siempre inicia en Presentación al cargar/recargar
+        window.onload = function() {
+            // Cargar datos de la lotería guardados
+            document.getElementById('numGanadorOficial').innerText = resultadoZulia;
+
+            const sesionGuardada = localStorage.getItem('mqz_user');
+            if (sesionGuardada) {
+                usuarioLogueado = JSON.parse(sesionGuardada);
+                mostrarSaludo();
+            }
+            
+            // Forzamos a que siempre se muestre la bienvenida de Sites primero
+            document.getElementById('seccionPresentacion').classList.remove('oculto');
+            document.getElementById('seccionRegistro').classList.add('oculto');
+            document.getElementById('seccionBienvenida').classList.add('oculto');
+            document.getElementById('seccionJuego').classList.add('oculto');
+            document.getElementById('seccionResultadosLoteria').classList.add('oculto');
+            document.getElementById('menuNavegacion').classList.add('oculto');
+
+            generarTablero();
+        }
+
+        // --- SISTEMA DE AUTENTICACIÓN EXPRESS MODO JEFA ---
+        function loginAdministrador() {
+            const pass = prompt("Introduce la contraseña única de la Jefa:");
+            if (pass === CONTRASEÑA_JEFA) {
+                modoJefa = true;
+                document.body.classList.add('modo-jefa-activo');
+                document.getElementById('alertaModoJefa').style.display = "block";
+                document.getElementById('instruccionCartelera').innerText = "👑 MODO EDICIÓN ACTIVO: Toca cualquier número para bloquearlo o liberarlo al instante.";
+                document.getElementById('bloqueTransaccion').classList.add('oculto');
+                document.getElementById('btnCambiarResultado').style.display = "block";
+                document.getElementById('btnSalirJefa').style.display = "block";
+                
+                generarTablero();
+                alert("👑 ¡Bienvenida, Jefa! El Modo Administradora está activo. Ve a la pestaña 'Sorteos' para tachar números directamente haciendo clic sobre ellos.");
+            } else if (pass !== null) {
+                alert("Contraseña incorrecta. Acceso de administración denegado.");
+            }
+        }
+
+        function salirModoJefa() {
+            modoJefa = false;
+            document.body.classList.remove('modo-jefa-activo');
+            document.getElementById('alertaModoJefa').style.display = "none";
+            document.getElementById('instruccionCartelera').innerText = "Elige tus números de la suerte abajo. Puedes marcar hasta un límite de 10 boletos por transacción.";
+            document.getElementById('bloqueTransaccion').classList.remove('oculto');
+            document.getElementById('btnCambiarResultado').style.display = "none";
+            document.getElementById('btnSalirJefa').style.display = "none";
+            seleccionados = [];
+            actualizarUI();
+            generarTablero();
+        }
+
+        function toggleNumeroVendidoJefa(num, btn) {
+            if (numerosVendidos.includes(num)) {
+                numerosVendidos = numerosVendidos.filter(n => n !== num);
+                btn.classList.remove('vendido');
+            } else {
+                numerosVendidos.push(num);
+                btn.classList.add('vendido');
+            }
+            // Guardar permanentemente en el localStorage del teléfono/PC
+            localStorage.setItem('mqz_vendidos', JSON.stringify(numerosVendidos));
+        }
+
+        function cambiarResultadoJefa() {
+            const nuevoNum = prompt("Ingresa el nuevo triple ganador oficial del Zulia:");
+            if (nuevoNum && nuevoNum.trim().length === 3) {
+                resultadoZulia = nuevoNum.trim();
+                localStorage.setItem('mqz_resultado_zulia', resultadoZulia);
+                document.getElementById('numGanadorOficial').innerText = resultadoZulia;
+            } else if (nuevoNum !== null) {
+                alert("Por favor ingresa un número válido de 3 dígitos (Ej: 142).");
+            }
+        }
+
+        // Evalúa a dónde mandarlo al presionar el botón dorado de "Ingresar"
+        function evaluarDestino() {
+            document.getElementById('seccionPresentacion').classList.add('oculto');
+            
+            if (usuarioLogueado) {
+                // Si ya está registrado, va directo a la cartelera principal de juegos
+                document.getElementById('menuNavegacion').classList.remove('oculto');
+                irAInicio();
+            } else {
+                // Si es nuevo o limpió caché, le pide registro por primera y única vez
+                document.getElementById('seccionRegistro').classList.remove('oculto');
+            }
+        }
+
+        function guardarRegistro() {
+            const nombre = document.getElementById('regNombre').value.trim();
+            const email = document.getElementById('regEmail').value.trim();
+            const celular = document.getElementById('regCelular').value.trim();
+
+            if (!nombre || !email || !celular) {
+                alert("Por favor complete todos los campos de registro.");
+                return;
+            }
+
+            usuarioLogueado = { nombre, email, celular };
+            localStorage.setItem('mqz_user', JSON.stringify(usuarioLogueado));
+            
+            document.getElementById('seccionRegistro').classList.add('oculto');
+            document.getElementById('menuNavegacion').classList.remove('oculto');
+            mostrarSaludo();
+            irAInicio();
+        }
+
+        function mostrarSaludo() {
+            if(usuarioLogueado) {
+                const primerNombre = usuarioLogueado.nombre.split(' ')[0];
+                document.getElementById('saludoUsuario').innerText = `¡Hola, ${primerNombre}! 👋`;
+            }
+        }
+
+        function toggleNumero(num, btn) {
+            if (seleccionados.includes(num)) {
+                seleccionados = seleccionados.filter(n => n !== num);
+                btn.classList.remove('seleccionado');
+                document.getElementById('mensajeAlerta').classList.add('oculto');
+            } else {
+                if (seleccionados.length >= 10) {
+                    document.getElementById('mensajeAlerta').classList.remove('oculto');
+                    return;
+                }
+                seleccionados.push(num);
+                btn.classList.add('seleccionado');
+            }
+            actualizarUI();
+        }
+
+        function actualizarUI() {
+            const lista = document.getElementById('listaSeleccionados');
+            lista.innerHTML = seleccionados.map(n => `<span class="capsula">${n}</span>`).join('');
+            document.getElementById('totalPagar').innerText = (seleccionados.length * precioBoletoActual) + " Bs.";
+            
+            const btnSiguiente = document.getElementById('btnSiguiente');
+            if(seleccionados.length === 0) {
+                btnSiguiente.disabled = true;
+                btnSiguiente.style.background = "#333";
+            } else {
+                btnSiguiente.disabled = false;
+                btnSiguiente.style.background = "var(--dorado)";
+            }
+        }
+
+        function irALaCartelera(precioBoleto, nombreSorteo) {
+            if (!usuarioLogueado) return;
+            if(precioBoletoActual !== precioBoleto) {
+                precioBoletoActual = precioBoleto;
+                nombreSorteoActual = nombreSorteo;
+                seleccionados = [];
+                actualizarUI();
+            }
+            
+            generarTablero(); // Regenerar tablero aplicando los bloqueados vigentes
+            
+            document.getElementById('badgeSorteoActual').innerText = "Sorteo: " + nombreSorteoActual;
+            document.getElementById('seccionBienvenida').classList.add('oculto');
+            document.getElementById('seccionJuego').classList.remove('oculto');
+            document.getElementById('seccionResultadosLoteria').classList.remove('oculto'); // Se mantiene visible abajo en juego
+            
+            document.getElementById('btnMenuInicio').classList.remove('activo');
+            document.getElementById('btnMenuSorteos').classList.add('activo');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function irAInicio() {
+            if (!usuarioLogueado) return;
+            document.getElementById('seccionJuego').classList.add('oculto');
+            document.getElementById('seccionBienvenida').classList.remove('oculto');
+            document.getElementById('seccionResultadosLoteria').classList.remove('oculto'); // Se mantiene visible abajo en inicio
+            regresarASeleccion(); 
+            
+            document.getElementById('btnMenuSorteos').classList.remove('activo');
+            document.getElementById('btnMenuInicio').classList.add('activo');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function irAPago() { 
+            document.getElementById('vistaSeleccion').classList.add('oculto'); 
+            document.getElementById('vistaPago').classList.remove('oculto'); 
+        }
+
+        function regresarASeleccion() {
+            document.getElementById('vistaPago').classList.add('oculto'); 
+            document.getElementById('vistaSeleccion').classList.remove('oculto'); 
+        }
+
+        function copyToClipboard() {
+            const datos = "04247446926 Mercantil 32188128";
+            navigator.clipboard.writeText(datos).then(() => {
+                const txt = document.getElementById('txtCopiar');
+                txt.innerText = "¡Copiado!";
+                setTimeout(() => { txt.innerText = "Copiar Datos"; }, 2000);
+            });
+        }
+
+        function enviarWhatsApp() {
+            const banco = document.getElementById('banco').value;
+            const ref = document.getElementById('ref').value;
+            if(!banco || ref.length !== 6) { alert("Por favor, ingresa banco y los 6 dígitos de referencia."); return; }
+            
+            const totalBs = seleccionados.length * precioBoletoActual;
+            const mensaje = `🎰 *NUEVO REPORTE DE COMPRA - MQZ FORTUNA*\n\n` +
+                            `👤 *CLIENTE:* ${usuarioLogueado.nombre}\n` +
+                            `📞 *CELULAR:* ${usuarioLogueado.celular}\n\n` +
+                            `🏆 *SORTEO:* ${nombreSorteoActual}\n` +
+                            `🎟️ *NÚMEROS:* ${seleccionados.join(', ')}\n` +
+                            `🏦 *BANCO:* ${banco}\n` +
+                            `🔢 *REF:* ${ref}\n` +
+                            `💵 *TOTAL:* ${totalBs} Bs.`;
+            
+            window.open(`https://wa.me/584247446926?text=${encodeURIComponent(mensaje)}`, '_blank');
+            setTimeout(() => { location.reload(); }, 2000);
+        }
+    </script>
+</body>
+</html>
