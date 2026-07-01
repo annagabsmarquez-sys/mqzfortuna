@@ -479,22 +479,27 @@
         const CONTRASEÑA_JEFA = "PiCaZu#23";
         let modoJefa = false;
 
-        // Recuperar base de datos simulada en memoria del dispositivo
-        let numerosVendidos = JSON.parse(localStorage.getItem('mqz_vendidos')) || [];
+        // Recuperar base de datos simulada - Ahora usamos una clave dinámica basada en el precio
         let resultadoZulia = localStorage.getItem('mqz_resultado_zulia') || "742";
         
         const contenedor = document.getElementById('contenedorNumeros');
         
+        // Función para obtener los vendidos de un sorteo específico
+        function getVendidosPorSorteo(precio) {
+            return JSON.parse(localStorage.getItem('mqz_vendidos_' + precio)) || [];
+        }
+        
         function generarTablero() {
-            contenedor.innerHTML = ""; // Limpiar el contenedor para evitar duplicados
+            contenedor.innerHTML = ""; 
+            const vendidosActuales = getVendidosPorSorteo(precioBoletoActual);
+            
             for (let i = 0; i < 100; i++) {
                 const num = i.toString().padStart(2, '0');
                 const btn = document.createElement('button');
                 btn.className = 'boton-numero';
                 btn.innerText = num;
                 
-                // Si el número está en la lista de vendidos, se le aplica la clase
-                if (numerosVendidos.includes(num)) {
+                if (vendidosActuales.includes(num)) {
                     btn.classList.add('vendido');
                 }
 
@@ -502,7 +507,7 @@
                     if (modoJefa) {
                         toggleNumeroVendidoJefa(num, btn);
                     } else {
-                        if (!numerosVendidos.includes(num)) {
+                        if (!vendidosActuales.includes(num)) {
                             toggleNumero(num, btn);
                         }
                     }
@@ -511,9 +516,7 @@
             }
         }
 
-        // CONTROL INTELIGENTE DE FLUJO CORREGIDO: Siempre inicia en Presentación al cargar/recargar
         window.onload = function() {
-            // Cargar datos de la lotería guardados
             document.getElementById('numGanadorOficial').innerText = resultadoZulia;
 
             const sesionGuardada = localStorage.getItem('mqz_user');
@@ -522,7 +525,6 @@
                 mostrarSaludo();
             }
             
-            // Forzamos a que siempre se muestre la bienvenida de Sites primero
             document.getElementById('seccionPresentacion').classList.remove('oculto');
             document.getElementById('seccionRegistro').classList.add('oculto');
             document.getElementById('seccionBienvenida').classList.add('oculto');
@@ -533,7 +535,6 @@
             generarTablero();
         }
 
-        // --- SISTEMA DE AUTENTICACIÓN EXPRESS MODO JEFA ---
         function loginAdministrador() {
             const pass = prompt("Introduce la contraseña única de la Jefa:");
             if (pass === CONTRASEÑA_JEFA) {
@@ -566,15 +567,17 @@
         }
 
         function toggleNumeroVendidoJefa(num, btn) {
-            if (numerosVendidos.includes(num)) {
-                numerosVendidos = numerosVendidos.filter(n => n !== num);
+            let vendidosActuales = getVendidosPorSorteo(precioBoletoActual);
+            
+            if (vendidosActuales.includes(num)) {
+                vendidosActuales = vendidosActuales.filter(n => n !== num);
                 btn.classList.remove('vendido');
             } else {
-                numerosVendidos.push(num);
+                vendidosActuales.push(num);
                 btn.classList.add('vendido');
             }
-            // Guardar permanentemente en el localStorage del teléfono/PC
-            localStorage.setItem('mqz_vendidos', JSON.stringify(numerosVendidos));
+            // Guardar solo para este sorteo específico
+            localStorage.setItem('mqz_vendidos_' + precioBoletoActual, JSON.stringify(vendidosActuales));
         }
 
         function cambiarResultadoJefa() {
@@ -588,16 +591,13 @@
             }
         }
 
-        // Evalúa a dónde mandarlo al presionar el botón dorado de "Ingresar"
         function evaluarDestino() {
             document.getElementById('seccionPresentacion').classList.add('oculto');
             
             if (usuarioLogueado) {
-                // Si ya está registrado, va directo a la cartelera principal de juegos
                 document.getElementById('menuNavegacion').classList.remove('oculto');
                 irAInicio();
             } else {
-                // Si es nuevo o limpió caché, le pide registro por primera y única vez
                 document.getElementById('seccionRegistro').classList.remove('oculto');
             }
         }
@@ -668,12 +668,12 @@
                 actualizarUI();
             }
             
-            generarTablero(); // Regenerar tablero aplicando los bloqueados vigentes
+            generarTablero(); 
             
             document.getElementById('badgeSorteoActual').innerText = "Sorteo: " + nombreSorteoActual;
             document.getElementById('seccionBienvenida').classList.add('oculto');
             document.getElementById('seccionJuego').classList.remove('oculto');
-            document.getElementById('seccionResultadosLoteria').classList.remove('oculto'); // Se mantiene visible abajo en juego
+            document.getElementById('seccionResultadosLoteria').classList.remove('oculto');
             
             document.getElementById('btnMenuInicio').classList.remove('activo');
             document.getElementById('btnMenuSorteos').classList.add('activo');
@@ -684,7 +684,7 @@
             if (!usuarioLogueado) return;
             document.getElementById('seccionJuego').classList.add('oculto');
             document.getElementById('seccionBienvenida').classList.remove('oculto');
-            document.getElementById('seccionResultadosLoteria').classList.remove('oculto'); // Se mantiene visible abajo en inicio
+            document.getElementById('seccionResultadosLoteria').classList.remove('oculto');
             regresarASeleccion(); 
             
             document.getElementById('btnMenuSorteos').classList.remove('activo');
